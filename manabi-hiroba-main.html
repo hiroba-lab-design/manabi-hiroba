@@ -1,0 +1,88 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7046d8">
+<title>まなびひろば</title>
+<style>
+:root{--purple:#7046d8;--blue:#3979e8;--pink:#ed5b9d;--ink:#25213b;--muted:#77738d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 5%,#e8dcff,transparent 30%),radial-gradient(circle at 90% 10%,#dceaff,transparent 28%),#f5f2ff}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:25px}.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:white;background:linear-gradient(135deg,var(--purple),var(--pink))}
+.pill{border:1px solid #e6e0f5;background:#fff;border-radius:999px;padding:8px 13px;color:var(--muted);font-size:13px;font-weight:700}
+main{width:min(900px,calc(100% - 28px));margin:22px auto 60px}.panel{background:#fff;border:1px solid #eee9fa;border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 16px 50px #48327a12}
+.hero{text-align:center;padding:clamp(24px,5vw,48px)}.hero h1{font-size:clamp(32px,6vw,54px);margin:10px 0 8px}.gradient{background:linear-gradient(90deg,var(--purple),var(--blue),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:16px;line-height:1.8;margin:0 auto 24px;max-width:520px}
+button{font:inherit;cursor:pointer}.primary{border:0;border-radius:16px;padding:14px 24px;color:white;font-weight:850;background:linear-gradient(110deg,var(--purple),var(--blue));box-shadow:0 8px 18px #7046d833}.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 0}.stat{background:#f7f4ff;border-radius:14px;padding:11px 16px;min-width:110px}.stat b{display:block;font-size:22px;color:var(--purple)}.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.hidden{display:none!important}.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.question-count{font-size:13px;color:var(--muted);font-weight:800}
+.progress{height:10px;background:#eeeaf8;border-radius:99px;overflow:hidden;margin:12px 0 24px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .25s}
+.question{font-size:clamp(22px,4vw,32px);line-height:1.5;margin:12px 0 24px;font-weight:900}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{min-height:76px;border:0;border-radius:17px;padding:16px;text-align:left;color:white;font-size:17px;font-weight:850;box-shadow:0 5px 0 #0002}.answer:nth-child(1){background:#e85b91}.answer:nth-child(2){background:#3979e8}.answer:nth-child(3){background:#e5a52f}.answer:nth-child(4){background:#26aa86}.answer:disabled{cursor:default;opacity:1}.answer.correct{outline:4px solid #b8f0d7}.answer.wrong{opacity:.55}
+.feedback{display:none;margin-top:18px;padding:16px;border-radius:16px;font-weight:800;line-height:1.6}.feedback.show{display:block}.feedback.good{background:#e8fbf2;color:#13794f}.feedback.bad{background:#fff0f1;color:#b52d42}.next-row{display:flex;justify-content:flex-end;margin-top:16px}
+.result{text-align:center}.result .big{font-size:56px}.result h2{font-size:30px;margin:8px}.result p{color:var(--muted);line-height:1.7}.result-grid{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0}
+.secret{margin-top:22px;border-top:1px dashed #ded7f0;padding-top:16px;text-align:center}.secret small{color:#a29cb3}.secret-box{margin:12px auto 0;max-width:460px;background:#faf8ff;border:1px solid #eee8fb;border-radius:16px;padding:14px}.secret-box p{font-size:13px;color:var(--muted);margin:0 0 8px}.secret-status{font-size:13px;font-weight:800;color:var(--purple);min-height:20px}.secret-open{background:linear-gradient(120deg,#ffe6f2,#e8e2ff);border:1px solid #e8d9ff;border-radius:16px;padding:16px;margin-top:14px}.secret-open h3{margin:0 0 6px}.secret-open p{margin:0;color:#665b7e;font-size:14px}
+footer{text-align:center;color:#9993aa;font-size:12px;padding:0 16px 28px}
+@media(max-width:620px){.answers{grid-template-columns:1fr}.answer{min-height:62px}.hero{padding:28px 18px}}
+button:focus-visible{outline:3px solid #26203c;outline-offset:3px}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo" aria-hidden="true">✦</span>まなびひろば</div><div class="pill">🎓 あそんで学ぼう！</div></header>
+<main>
+<section id="home" class="panel hero">
+<div style="font-size:42px">🧠 ✨ 🎮</div><h1><span class="gradient">まなびひろば</span></h1>
+<p>クイズに挑戦して、楽しく知識を増やそう！<br>何問連続で正解できるかな？</p>
+<button class="primary" id="startBtn">クイズを始める！　➜</button>
+<div class="stats"><div class="stat"><b>4択</b><span>クイズ形式</span></div><div class="stat"><b>∞</b><span>何度でも挑戦</span></div><div class="stat"><b>★</b><span>連続正解を目指そう</span></div></div>
+<div class="secret"><small>ここには、まだ見つかっていないお楽しみ機能があるかも……？</small></div>
+</section>
+<section id="quiz" class="panel hidden" aria-live="polite">
+<div class="quiz-top"><div class="question-count" id="questionCount">第1問 / 10問</div><div class="pill">⭐ <span id="score">0</span>点　🔥 <span id="streak">0</span>連続</div></div>
+<div class="progress"><div id="progressBar"></div></div><div class="question" id="questionText"></div><div class="answers" id="answers"></div>
+<div id="feedback" class="feedback" role="status"></div><div class="next-row"><button id="nextBtn" class="primary hidden">次の問題へ　➜</button></div>
+</section>
+<section id="result" class="panel result hidden">
+<div class="big">🏆</div><h2>チャレンジ終了！</h2><p id="resultMessage"></p>
+<div class="result-grid"><div class="stat"><b id="finalScore">0</b><span>獲得ポイント</span></div><div class="stat"><b id="finalCorrect">0 / 10</b><span>正解数</span></div><div class="stat"><b id="finalStreak">0</b><span>最高連続正解</span></div></div>
+<button class="primary" id="againBtn">もう一度挑戦！</button>
+<div class="secret-box"><p>🔐 お楽しみ機能のヒント：キーボード操作とタップ操作、どちらにも秘密があるよ。</p><div class="secret-status" id="secretStatus">秘密の機能：未発見</div><div id="secretReward" class="secret-open hidden"><h3>🎉 ひみつの部屋が開いた！</h3><p>発見おめでとう！ここは、まなびひろばの特別エリアだよ。</p></div></div>
+</section>
+</main>
+<footer>まなびひろば © 2026 · 学ぶことを楽しもう！</footer>
+<script>
+const questions=[
+{q:"日本の首都はどこ？",a:["大阪","東京","京都","福岡"],c:1,why:"日本の首都は東京都だよ。"},
+{q:"水がこおる温度は何℃？（標準的な気圧）",a:["0℃","10℃","50℃","100℃"],c:0,why:"水は標準的な気圧で0℃になるとこおり始めるよ。"},
+{q:"1年は、ふつう何日？",a:["100日","200日","365日","400日"],c:2,why:"ふつうの年は365日。うるう年は366日だよ。"},
+{q:"植物が光を使って養分をつくるはたらきは？",a:["呼吸","消化","光合成","蒸発"],c:2,why:"植物は光エネルギーを使って光合成をするよ。"},
+{q:"三角形の内角の和は何度？",a:["90度","180度","270度","360度"],c:1,why:"三角形の内角を全部足すと180度だよ。"},
+{q:"英語で「りんご」は？",a:["Orange","Grape","Apple","Peach"],c:2,why:"Apple は「りんご」という意味だよ。"},
+{q:"地球のまわりを回っている天体は？",a:["太陽","月","火星","金星"],c:1,why:"月は地球のまわりを公転しているよ。"},
+{q:"日本でいちばん高い山は？",a:["高尾山","阿蘇山","富士山","筑波山"],c:2,why:"富士山は標高3,776mの日本一高い山だよ。"},
+{q:"8 × 7 は？",a:["54","56","64","72"],c:1,why:"8 × 7 = 56 だよ。"},
+{q:"「春・夏・秋・冬」をまとめて何という？",a:["四季","四方","四角","四分"],c:0,why:"春夏秋冬の4つの季節を四季というよ。"}
+];
+let order=[],index=0,score=0,streak=0,bestStreak=0,correct=0,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){["home","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5);}
+function start(){order=shuffle(questions);index=score=streak=bestStreak=correct=0;show("quiz");render();}
+function render(){answered=false;const item=order[index];$("questionCount").textContent=`第${index+1}問 / ${order.length}問`;$("score").textContent=score;$("streak").textContent=streak;$("progressBar").style.width=`${index/order.length*100}%`;$("questionText").textContent=item.q;$("answers").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="";$("nextBtn").classList.add("hidden");item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=`${["A","B","C","D"][i]}　${answer}`;b.addEventListener("click",()=>choose(i));$("answers").appendChild(b);});}
+function choose(choice){if(answered)return;answered=true;const item=order[index];const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add("correct");if(i===choice&&choice!==item.c)b.classList.add("wrong");});const f=$("feedback");f.classList.add("show");if(choice===item.c){correct++;streak++;bestStreak=Math.max(bestStreak,streak);const earned=100+Math.max(0,streak-1)*20;score+=earned;f.classList.add("good");f.textContent=`🎉 正解！ +${earned}点　${item.why}`;}else{streak=0;f.classList.add("bad");f.textContent=`おしい！ 正解は「${item.a[item.c]}」だよ。 ${item.why}`;}$("score").textContent=score;$("streak").textContent=streak;$("nextBtn").textContent=index===order.length-1?"結果を見る　🏆":"次の問題へ　➜";$("nextBtn").classList.remove("hidden");}
+function next(){if(!answered)return;if(index<order.length-1){index++;render();}else finish();}
+function finish(){show("result");$("finalScore").textContent=score;$("finalCorrect").textContent=`${correct} / ${order.length}`;$("finalStreak").textContent=bestStreak;$("resultMessage").textContent=correct===order.length?"パーフェクト！すごい！全問正解だよ！":correct>=7?"すばらしい！たくさん正解できたね！":"挑戦おつかれさま！もう一度やって記録更新を目指そう！";}
+$("startBtn").addEventListener("click",start);$("againBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);
+let typed="",keyUnlocked=false,tapCount=0,tapUnlocked=false,lastTap=0;const logo=document.querySelector(".logo");
+function updateSecret(){if(keyUnlocked&&tapUnlocked){$("secretStatus").textContent="✨ 2つの秘密を発見！";$("secretReward").classList.remove("hidden");}else if(keyUnlocked||tapUnlocked){$("secretStatus").textContent="秘密を1つ発見！もう1つも探してみよう";}}
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key.length===1&&/[a-z]/i.test(e.key)){typed=(typed+e.key.toUpperCase()).slice(-6);if(typed==="MANABI"){keyUnlocked=true;updateSecret();}}});
+logo.addEventListener("click",()=>{const now=Date.now();if(now-lastTap>1800)tapCount=0;lastTap=now;tapCount++;if(tapCount>=7){tapUnlocked=true;tapCount=0;updateSecret();}});
+</script>
+</body>
+</html>
+'''
+path = Path("/mnt/data/manabi-hiroba-main.html")
+path.write_text(html, encoding="utf-8")
+print(f"作成しました: {path}")
