@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まなびひろば</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:system-ui,sans-serif;
+ color:#292342;
+ background:linear-gradient(135deg,#eee5ff,#e3f0ff,#ffe8f3);
+ min-height:100vh;
+}
+header{
+ padding:20px;
+ text-align:center;
+ font-size:27px;
+ font-weight:900;
+ color:#7046d8;
+}
+main{
+ max-width:850px;
+ margin:25px auto;
+ padding:15px;
+}
+.panel{
+ background:white;
+ border-radius:25px;
+ padding:30px;
+ box-shadow:0 10px 35px #55408018;
+ text-align:center;
+}
+h1{font-size:42px;color:#7046d8}
+p{line-height:1.8;color:#777}
+button{
+ cursor:pointer;
+ font-size:17px;
+ font-weight:bold;
+ border:0;
+ border-radius:15px;
+ padding:15px 22px;
+}
+.primary{
+ background:linear-gradient(100deg,#7046d8,#3979e8);
+ color:white;
+}
+.primary:hover{filter:brightness(1.1)}
+.hidden{display:none!important}
+.stats{
+ display:flex;
+ justify-content:center;
+ gap:15px;
+ flex-wrap:wrap;
+ margin:25px 0;
+}
+.stat{
+ background:#f5f0ff;
+ padding:15px;
+ border-radius:15px;
+ min-width:110px;
+}
+.stat b{
+ display:block;
+ font-size:24px;
+ color:#7046d8;
+}
+.progress{
+ height:12px;
+ background:#eee;
+ border-radius:20px;
+ overflow:hidden;
+ margin:20px 0;
+}
+#bar{
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,#7046d8,#ed5b9d);
+ transition:.3s;
+}
+.question{
+ font-size:27px;
+ font-weight:900;
+ margin:25px 0;
+}
+.answers{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.answer{
+ color:white;
+ min-height:70px;
+}
+.answer:nth-child(1){background:#e85b91}
+.answer:nth-child(2){background:#3979e8}
+.answer:nth-child(3){background:#e5a52f}
+.answer:nth-child(4){background:#26aa86}
+.answer:disabled{opacity:.8}
+.answer.correct{outline:4px solid #8ce4b9}
+.feedback{
+ margin-top:20px;
+ padding:15px;
+ border-radius:15px;
+ font-weight:bold;
+}
+.good{background:#e4faed;color:#147b4d}
+.bad{background:#fff0f1;color:#b52d42}
+#next{margin-top:20px}
+.secret{
+ margin-top:30px;
+ padding:18px;
+ background:#faf7ff;
+ border-radius:18px;
+}
+#reward{
+ background:#eee5ff;
+ border-radius:15px;
+ padding:20px;
+ margin-top:15px;
+}
+@media(max-width:600px){
+ .answers{grid-template-columns:1fr}
+ h1{font-size:34px}
+ .panel{padding:20px}
+ .question{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ ✦ まなびひろば ✦
+</header>
+
+<main>
+
+<section id="home" class="panel">
+ <div style="font-size:55px">🎮 🧠 ✨</div>
+ <h1>まなびひろば</h1>
+ <p>
+ クイズに挑戦して楽しく学ぼう！<br>
+ 連続正解を目指して頑張ろう！
+ </p>
+ <button class="primary" onclick="start()">クイズスタート！</button>
+
+ <div class="stats">
+  <div class="stat"><b>4択</b>クイズ形式</div>
+  <div class="stat"><b>★</b>ポイント制</div>
+  <div class="stat"><b>∞</b>何度でも挑戦</div>
+ </div>
+</section>
+
+<section id="game" class="panel hidden">
+ <div class="stats">
+  <div class="stat"><b id="number">1</b>問題番号</div>
+  <div class="stat"><b id="score">0</b>ポイント</div>
+  <div class="stat"><b id="streak">0</b>連続正解</div>
+ </div>
+
+ <div class="progress">
+  <div id="bar"></div>
+ </div>
+
+ <div id="question" class="question"></div>
+ <div id="answers" class="answers"></div>
+ <div id="feedback"></div>
+ <button id="next" class="primary hidden" onclick="nextQuestion()">
+ 次の問題へ ➜
+ </button>
+</section>
+
+<section id="result" class="panel hidden">
+ <div style="font-size:60px">🏆</div>
+ <h1>チャレンジ終了！</h1>
+ <p id="message"></p>
+
+ <div class="stats">
+  <div class="stat"><b id="finalScore">0</b>ポイント</div>
+  <div class="stat"><b id="finalCorrect">0</b>正解数</div>
+  <div class="stat"><b id="best">0</b>最高連続正解</div>
+ </div>
+
+ <button class="primary" onclick="start()">もう一度挑戦！</button>
+
+ <div class="secret">
+  <h3>🔐 ひみつの機能</h3>
+  <p>まなびひろばには特別な仕掛けが隠されているよ。</p>
+  <div id="secretStatus">まだ発見されていないよ……</div>
+  <div id="reward" class="hidden">
+   <h2>🎉 ひみつの部屋が開いた！</h2>
+   <p>2つの秘密を見つけたね！おめでとう！</p>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<script>
+const questions=[
+ ["日本の首都は？",["大阪","東京","京都","福岡"],1,"東京は日本の首都だよ！"],
+ ["水が凍る温度は？",["0℃","10℃","50℃","100℃"],0,"水は標準的な気圧で0℃で凍るよ！"],
+ ["1年は普通何日？",["100日","200日","365日","400日"],2,"普通の年は365日だよ！"],
+ ["植物が光を使って養分を作る働きは？",["呼吸","消化","光合成","蒸発"],2,"それは光合成だよ！"],
+ ["三角形の内角の和は？",["90度","180度","270度","360度"],1,"三角形の内角の和は180度！"],
+ ["英語でりんごは？",["Orange","Grape","Apple","Peach"],2,"Appleはりんごだよ！"],
+ ["地球の周りを回っている天体は？",["太陽","月","火星","金星"],1,"月は地球の周りを回っているよ！"],
+ ["日本で一番高い山は？",["高尾山","阿蘇山","富士山","筑波山"],2,"富士山は標高3776mだよ！"],
+ ["8×7は？",["54","56","64","72"],1,"8×7は56だよ！"],
+ ["春夏秋冬をまとめて何という？",["四季","四方","四角","四分"],0,"春夏秋冬は四季だよ！"]
+];
+
+let list=[];
+let index=0;
+let score=0;
+let streak=0;
+let best=0;
+let correct=0;
+let answered=false;
+
+function show(id){
+ ["home","game","result"].forEach(x=>{
+  document.getElementById(x).classList.toggle("hidden",x!==id);
+ });
+}
+
+function start(){
+ list=[...questions].sort(()=>Math.random()-.5);
+ index=0;
+ score=0;
+ streak=0;
+ best=0;
+ correct=0;
+ show("game");
+ render();
+}
+
+function render(){
+ answered=false;
+ let q=list[index];
+
+ document.getElementById("number").textContent=index+1;
+ document.getElementById("score").textContent=score;
+ document.getElementById("streak").textContent=streak;
+ document.getElementById("bar").style.width=(index/list.length*100)+"%";
+ document.getElementById("question").textContent=q[0];
+
+ let area=document.getElementById("answers");
+ area.innerHTML="";
+
+ q[1].forEach((a,i)=>{
+  let b=document.createElement("button");
+  b.className="answer";
+  b.textContent=["A","B","C","D"][i]+"　"+a;
+  b.onclick=()=>answer(i);
+  area.appendChild(b);
+ });
+
+ document.getElementById("feedback").className="";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+}
+
+function answer(choice){
+ if(answered)return;
+ answered=true;
+
+ let q=list[index];
+ let buttons=document.querySelectorAll(".answer");
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q[2])b.classList.add("correct");
+ });
+
+ let f=document.getElementById("feedback");
+
+ if(choice===q[2]){
+  correct++;
+  streak++;
+  best=Math.max(best,streak);
+  let points=100+Math.max(0,streak-1)*20;
+  score+=points;
+  f.className="feedback good";
+  f.textContent="🎉 正解！ +"+points+"点 "+q[3];
+ }else{
+  streak=0;
+  f.className="feedback bad";
+  f.textContent="おしい！ 正解は「"+q[1][q[2]]+"」。 "+q[3];
+ }
+
+ document.getElementById("score").textContent=score;
+ document.getElementById("streak").textContent=streak;
+
+ let next=document.getElementById("next");
+ next.textContent=index===list.length-1?"結果を見る 🏆":"次の問題へ ➜";
+ next.classList.remove("hidden");
+}
+
+function nextQuestion(){
+ if(!answered)return;
+
+ index++;
+
+ if(index<list.length){
+  render();
+ }else{
+  finish();
+ }
+}
+
+function finish(){
+ show("result");
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("finalCorrect").textContent=correct+"/10";
+ document.getElementById("best").textContent=best;
+ document.getElementById("message").textContent=
+ correct===10?"パーフェクト！すごい！":
+ correct>=7?"すばらしい！よく頑張ったね！":
+ "お疲れさま！もう一度挑戦してみよう！";
+}
+
+/* ひみつの機能 */
+let keyFound=false;
+let tapFound=false;
+let typed="";
+let taps=0;
+let lastTap=0;
+
+function updateSecret(){
+ if(keyFound&&tapFound){
+  document.getElementById("secretStatus").textContent="✨ 2つの秘密を発見！";
+  document.getElementById("reward").classList.remove("hidden");
+ }else if(keyFound||tapFound){
+  document.getElementById("secretStatus").textContent="秘密を1つ発見！もう1つを探そう！";
+ }
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key.length===1&&/[a-z]/i.test(e.key)){
+  typed=(typed+e.key.toUpperCase()).slice(-6);
+  if(typed==="MANABI"){
+   keyFound=true;
+   updateSecret();
+  }
+ }
+});
+
+document.querySelector("header").addEventListener("click",()=>{
+ let now=Date.now();
+ if(now-lastTap>1800)taps=0;
+ lastTap=now;
+ taps++;
+ if(taps>=7){
+  tapFound=true;
+  taps=0;
+  updateSecret();
+ }
+});
+</script>
+
+</body>
+</html>
