@@ -2,396 +2,344 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなびひろば</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;font-family:system-ui,sans-serif;
- background:#f1f5ff;color:#24304a;
-}
-header{
- background:linear-gradient(120deg,#536dfe,#8c63e8);
- color:white;text-align:center;padding:28px 15px;
-}
-header h1{margin:0;font-size:32px}
-header p{margin:8px 0 0}
-nav{
- display:flex;justify-content:center;gap:8px;
- flex-wrap:wrap;padding:14px;
- background:white;position:sticky;top:0;z-index:2;
- box-shadow:0 2px 8px #0001;
-}
-button{
- border:0;border-radius:12px;padding:12px 18px;
- font-size:16px;font-weight:bold;cursor:pointer;
- background:#e5eaff;color:#3548a5;
-}
-button:hover{filter:brightness(.96)}
-button:disabled{opacity:.5;cursor:not-allowed}
-nav button.active,.primary{background:#536dfe;color:white}
-main{max-width:850px;margin:24px auto;padding:0 14px}
-.panel{
- background:white;border-radius:20px;padding:22px;
- margin-bottom:18px;box-shadow:0 5px 18px #24304a12;
-}
-h2{margin-top:0}
-.small{font-size:13px;color:#71809c}
+body{margin:0;font-family:system-ui,"Meiryo",sans-serif;background:#f1f5ff;color:#26345b;text-align:center}
+header{background:linear-gradient(120deg,#657df4,#9a77ee);color:white;padding:25px 12px}
+h1{margin:0;font-size:34px}
+main{max-width:850px;margin:25px auto;padding:12px}
+.panel{background:white;border-radius:22px;padding:22px;margin:15px 0;box-shadow:0 5px 18px #26345b12}
+button{border:0;border-radius:13px;background:#637cf1;color:white;padding:13px 20px;margin:6px;font-size:17px;font-weight:bold;cursor:pointer}
+button:focus{outline:4px solid #ffc94d;outline-offset:3px}
 .hidden{display:none!important}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:12px;
-}
-.gamecard{
- padding:20px 12px;border-radius:16px;
- background:#f1f3ff;text-align:center;
-}
-.gamecard .emoji{font-size:35px}
-.gamecard h3{margin:8px 0}
-.answer-grid{
- display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-.answer-grid button{min-height:65px;background:#edf0ff}
-.answer-grid button.correct{background:#c8f5d5;color:#176b35}
-.answer-grid button.wrong{background:#ffd7d7;color:#9a2929}
-.score{font-size:24px;font-weight:bold;color:#536dfe}
-#gameArea{min-height:220px;text-align:center}
-#target{
- width:85px;height:85px;border-radius:50%;
- background:#ffbd4a;color:#633d00;font-size:28px;
-}
-#snakeCanvas,#dodgeCanvas{
- width:min(100%,400px);background:#17213b;
- border-radius:12px;touch-action:none;
-}
-.controls{display:flex;justify-content:center;gap:12px;margin-top:10px}
-.controls button{min-width:80px}
-input{
- padding:12px;border:1px solid #ccd3e5;border-radius:10px;
- font-size:16px;max-width:100%;
-}
-footer{text-align:center;padding:25px;color:#8290a8}
+.gameBtn{width:min(100%,330px)}
+.menuBtn{background:#71809b}
+#question{font-size:25px;font-weight:bold;margin:25px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answers button{min-height:65px}
+.small{font-size:14px;color:#71809b}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #e6eaf4}
+#secretPanel{background:#101426;color:white;border:2px solid #8b5cf6}
+#secretCanvas{background:#080d20;border:2px solid #7186ff;border-radius:12px;max-width:100%;touch-action:none}
+#gameStatus{font-weight:bold;min-height:28px}
+footer{padding:25px;color:#71809b}
 </style>
 </head>
 <body>
+
 <header>
- <h1>📚 まなびひろば</h1>
- <p>遊びながら楽しく学ぼう！</p>
+<h1>🌈 まなびひろば</h1>
+<p>遊びながら楽しく学ぼう！</p>
 </header>
 
-<nav>
- <button class="active" onclick="showPage('home',this)">ホーム</button>
- <button onclick="showPage('quiz',this)">クイズ</button>
- <button onclick="showPage('games',this)">ミニゲーム</button>
- <button onclick="showPage('ranking',this)">ランキング</button>
-</nav>
-
 <main>
-<section id="home" class="page">
- <div class="panel">
-  <h2>🌟 ようこそ！まなびひろばへ</h2>
-  <p>クイズに挑戦したり、ミニゲームで遊んだりしよう！</p>
-  <button class="primary" onclick="showPage('quiz')">クイズに挑戦！</button>
-  <button onclick="showPage('games')">ゲームで遊ぶ</button>
- </div>
- <div class="panel">
-  <h2>🏅 これまでの記録</h2>
-  <p>クイズ最高得点：<span id="homeBest">0</span>点</p>
-  <p>クリアしたゲーム：<span id="homeClears">0</span> / 4</p>
- </div>
+
+<section id="home" class="panel">
+<h2>🏫 メインメニュー</h2>
+<p>今日も楽しく学習しよう！</p>
+<button class="gameBtn" onclick="showQuiz()">📚 学習クイズ</button>
+<button class="gameBtn" onclick="showRanking()">🏆 成績・ランキング</button>
+<p class="small">操作：↑↓で選択、Enterで決定</p>
 </section>
 
-<section id="quiz" class="page hidden">
- <div class="panel">
-  <h2>🎯 クイズチャレンジ</h2>
-  <div id="quizStart">
-   <p>全10問！何問正解できるかな？</p>
-   <button class="primary" onclick="startQuiz()">スタート！</button>
-  </div>
-  <div id="quizPlay" class="hidden">
-   <p id="quizCount"></p>
-   <h3 id="question"></h3>
-   <div class="answer-grid" id="answers"></div>
-   <p id="quizFeedback"></p>
-  </div>
-  <div id="quizEnd" class="hidden">
-   <h3>結果発表！</h3>
-   <p class="score" id="quizResult"></p>
-   <button class="primary" onclick="startQuiz()">もう一度挑戦</button>
-  </div>
- </div>
+<section id="quiz" class="panel hidden">
+<h2>📚 学習クイズ</h2>
+<div id="quizProgress"></div>
+<div id="question"></div>
+<div class="answers" id="quizAnswers"></div>
+<div id="quizMessage"></div>
+<button class="menuBtn" onclick="goHome()">メニューに戻る</button>
 </section>
 
-<section id="games" class="page hidden">
- <div class="panel">
-  <h2>🎮 ミニゲーム</h2>
-  <p>好きなゲームを選んでね！</p>
-  <div class="grid">
-   <div class="gamecard">
-    <div class="emoji">⭐</div><h3>星あつめ</h3>
-    <p class="small">星をクリックしよう！</p>
-    <button onclick="startStars()">遊ぶ</button>
-   </div>
-   <div class="gamecard">
-    <div class="emoji">🧩</div><h3>計算パズル</h3>
-    <p class="small">計算問題に挑戦！</p>
-    <button onclick="startMath()">遊ぶ</button>
-   </div>
-   <div class="gamecard">
-    <div class="emoji">🏃</div><h3>よけよけ</h3>
-    <p class="small">落ちてくるブロックをよけよう！</p>
-    <button onclick="startDodge()">遊ぶ</button>
-   </div>
-   <div class="gamecard">
-    <div class="emoji">🐍</div><h3>へびゲーム</h3>
-    <p class="small">エサを集めよう！</p>
-    <button onclick="startSnake()">遊ぶ</button>
-   </div>
-  </div>
- </div>
- <div class="panel hidden" id="gamePanel">
-  <h2 id="gameTitle">ゲーム</h2>
-  <div id="gameArea"></div>
-  <p id="gameMessage"></p>
-  <button onclick="stopGame();showGameMenu()">ゲーム一覧へ戻る</button>
- </div>
+<section id="ranking" class="panel hidden">
+<h2>🏆 成績・ランキング</h2>
+<div id="rankingContent"></div>
+<button class="menuBtn" onclick="goHome()">メニューに戻る</button>
 </section>
 
-<section id="ranking" class="page hidden">
- <div class="panel">
-  <h2>🏆 ランキング・記録</h2>
-  <h3>クイズ最高得点</h3>
-  <p class="score" id="rankQuiz">0点</p>
-  <h3>ゲーム最高記録</h3>
-  <div id="gameRanks"></div>
-  <button onclick="resetRecords()">記録をリセット</button>
- </div>
+<section id="secretPanel" class="panel hidden">
+<h2>★ SECRET ROOM ★</h2>
+<p>秘密基地へようこそ！</p>
+<p>移動：矢印キー / WASD　攻撃：Space</p>
+<p>ダッシュ：Shift　Z：レーザー　X：シールド</p>
+<p>C：ボム　V：スローモーション　P：一時停止</p>
+<p>
+难易度：
+<select id="difficulty">
+<option value="0.75">EASY</option>
+<option value="1" selected>NORMAL</option>
+<option value="1.4">HARD</option>
+</select>
+</p>
+<p id="gameStatus">スタートボタンを押してね！</p>
+<canvas id="secretCanvas" width="420" height="520"></canvas>
+<p id="gameScore">SCORE：0　LIFE：3</p>
+<button onclick="startShooter()">ゲームスタート / リスタート</button>
+<button class="menuBtn" onclick="goHome()">教育サイトに戻る</button>
 </section>
+
 </main>
 <footer>まなびひろば © 2026</footer>
 
 <script>
 const $=id=>document.getElementById(id);
-const read=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
-const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
-
-function showPage(id,btn){
- stopGame();
- document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
- $(id).classList.remove('hidden');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
- updateRecords();
-}
-function updateRecords(){
- const best=read('mh_quiz',0),clears=read('mh_clears',[]);
- $('homeBest').textContent=best;
- $('homeClears').textContent=clears.length;
- $('rankQuiz').textContent=best+'点';
- const names=['星あつめ','計算パズル','よけよけ','へびゲーム'];
- $('gameRanks').innerHTML=names.map((n,i)=>
-  `<p>${n}：${read('mh_game_'+i,0)}点 ${clears.includes(i)?'🏅クリア':''}</p>`
- ).join('');
-}
-function resetRecords(){
- if(!confirm('記録をすべて消しますか？'))return;
- ['mh_quiz',...Array.from({length:4},(_,i)=>'mh_game_'+i),'mh_clears']
- .forEach(k=>localStorage.removeItem(k));
- updateRecords();
-}
+let screen="home";
+let typed="";
+let quizIndex=0,quizScore=0,quizFinished=false;
 
 const questions=[
- ['日本の首都は？',['東京','大阪','京都','札幌'],0],
- ['3×4は？',['7','12','14','16'],1],
- ['水が凍る温度は？',['0℃','10℃','50℃','100℃'],0],
- ['地球の衛星は？',['火星','月','太陽','金星'],1],
- ['1時間は何分？',['30分','50分','60分','100分'],2],
- ['「犬」を英語で言うと？',['Cat','Dog','Bird','Fish'],1],
- ['日本で一番高い山は？',['富士山','阿蘇山','高尾山','六甲山'],0],
- ['10+15は？',['20','25','30','35'],1],
- ['植物が光を使って養分を作ることは？',['蒸発','光合成','発酵','呼吸'],1],
- ['1年は何か月？',['10','11','12','13'],2]
+["日本の首都は？",["大阪","東京","京都","札幌"],1],
+["5×6は？",["11","25","30","35"],2],
+["水がこおる温度は？",["0℃","10℃","50℃","100℃"],0],
+["英語の cat の意味は？",["犬","猫","鳥","魚"],1],
+["1時間は何分？",["30分","50分","60分","100分"],2],
+["地球の衛星は？",["火星","月","太陽","金星"],1],
+["12÷3は？",["3","4","5","6"],1],
+["春の次の季節は？",["冬","秋","夏","春"],2],
+["三角形の辺は何本？",["2本","3本","4本","5本"],1],
+["日本の通貨は？",["ドル","ユーロ","円","元"],2]
 ];
-let qi=0,qscore=0;
-function startQuiz(){
- qi=0;qscore=0;
- $('quizStart').classList.add('hidden');
- $('quizEnd').classList.add('hidden');
- $('quizPlay').classList.remove('hidden');
- showQuestion();
-}
-function showQuestion(){
- const q=questions[qi];
- $('quizCount').textContent=`第 ${qi+1} 問 / 10`;
- $('question').textContent=q[0];
- $('quizFeedback').textContent='';
- $('answers').innerHTML='';
- q[1].forEach((a,i)=>{
-  const b=document.createElement('button');b.textContent=a;
-  b.onclick=()=>answerQuiz(i,b);
-  $('answers').appendChild(b);
- });
-}
-function answerQuiz(i,btn){
- const q=questions[qi];
- [...$('answers').children].forEach(b=>b.disabled=true);
- if(i===q[2]){qscore++;btn.classList.add('correct');$('quizFeedback').textContent='⭕ 正解！';}
- else{btn.classList.add('wrong');$('quizFeedback').textContent='残念！正解は「'+q[1][q[2]]+'」';}
- setTimeout(()=>{
-  qi++;
-  if(qi<questions.length)showQuestion();
-  else{
-   $('quizPlay').classList.add('hidden');$('quizEnd').classList.remove('hidden');
-   const score=qscore*10;
-   $('quizResult').textContent=qscore+' / 10 問正解！ '+score+'点';
-   save('mh_quiz',Math.max(score,read('mh_quiz',0)));
-   updateRecords();
-  }
- },900);
-}
 
-let gameTimer=null,gameOver=false,gameScore=0;
-function stopGame(){if(gameTimer){clearInterval(gameTimer);gameTimer=null;}gameOver=true;}
-function showGameMenu(){
- $('gamePanel').classList.add('hidden');
- $('games').classList.remove('hidden');
+function show(id){
+ ["home","quiz","ranking","secretPanel"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ screen=id;
 }
-function openGame(title){
- stopGame();gameOver=false;gameScore=0;
- $('gamePanel').classList.remove('hidden');
- $('gameTitle').textContent=title;
- $('gameArea').innerHTML='';
- $('gameMessage').textContent='';
- $('gamePanel').scrollIntoView({behavior:'smooth'});
+function goHome(){stopShooter();show("home")}
+function showQuiz(){
+ stopShooter();show("quiz");
+ quizIndex=0;quizScore=0;quizFinished=false;drawQuestion();
 }
-function finishGame(message,clear=false){
- if(gameOver)return;
- gameOver=true;
- if(gameTimer){clearInterval(gameTimer);gameTimer=null;}
- $('gameMessage').textContent=message;
- const idx=window.currentGame;
- save('mh_game_'+idx,Math.max(gameScore,read('mh_game_'+idx,0)));
- if(clear){
-  let c=read('mh_clears',[]);
-  if(!c.includes(idx)){c.push(idx);save('mh_clears',c);}
+function drawQuestion(){
+ if(quizIndex>=questions.length){
+  quizFinished=true;
+  $("quizProgress").textContent="全10問終了！";
+  $("question").textContent="クイズ終了！";
+  $("quizAnswers").innerHTML="";
+  $("quizMessage").innerHTML=`<h2>${quizScore} / 10 問正解！</h2><button onclick="showQuiz()">もう一度挑戦</button>`;
+  let old=Number(localStorage.getItem("quizBest")||0);
+  if(quizScore>old)localStorage.setItem("quizBest",quizScore);
+  localStorage.setItem("quizLatest",quizScore);
+  return;
  }
- updateRecords();
-}
-
-// 星あつめ
-let starsLeft=0;
-function startStars(){
- openGame('⭐ 星あつめ');window.currentGame=0;
- starsLeft=15;gameScore=0;
- $('gameArea').innerHTML='<p>星を15個クリックしよう！</p><p>残り：<b id="starsLeft">15</b></p><button id="target">⭐</button>';
- const t=$('target');
- t.onclick=()=>{
-  if(gameOver)return;
-  starsLeft--;gameScore+=10;
-  $('starsLeft').textContent=starsLeft;
-  t.style.marginLeft=Math.random()*160+'px';
-  t.style.marginTop=Math.random()*20+'px';
-  if(starsLeft===0)finishGame('クリア！ 150点獲得！',true);
- };
-}
-
-// 計算パズル
-let mathCount=0;
-function nextMath(){
- if(mathCount>=10){finishGame('クリア！ '+gameScore+'点！',true);return;}
- const a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1;
- const ans=a+b;
- const opts=[ans,ans+2,Math.max(0,ans-3),ans+5].sort(()=>Math.random()-.5);
- $('gameArea').innerHTML=`<p>第 ${mathCount+1} 問 / 10</p><h2>${a} + ${b} = ?</h2><div class="answer-grid" id="mathAnswers"></div>`;
- opts.forEach(v=>{
-  const btn=document.createElement('button');btn.textContent=v;
-  btn.onclick=()=>{
-   if(gameOver)return;
-   if(v===ans){gameScore+=10;$('gameMessage').textContent='正解！';}
-   else $('gameMessage').textContent='正解は '+ans;
-   mathCount++;
-   setTimeout(nextMath,650);
-  };
-  $('mathAnswers').appendChild(btn);
+ let q=questions[quizIndex];
+ $("quizProgress").textContent=`第${quizIndex+1}問 / 10問`;
+ $("question").textContent=q[0];
+ $("quizMessage").textContent="";
+ $("quizAnswers").innerHTML="";
+ q[1].forEach((a,i)=>{
+  let b=document.createElement("button");
+  b.textContent=(i+1)+"： "+a;
+  b.onclick=()=>answerQuiz(i);
+  $("quizAnswers").appendChild(b);
  });
 }
-function startMath(){
- openGame('🧩 計算パズル');window.currentGame=1;mathCount=0;nextMath();
+function answerQuiz(i){
+ if(quizFinished)return;
+ if(i===questions[quizIndex][2])quizScore++;
+ quizIndex++;drawQuestion();
+}
+function showRanking(){
+ stopShooter();show("ranking");
+ let best=localStorage.getItem("quizBest");
+ let latest=localStorage.getItem("quizLatest");
+ $("rankingContent").innerHTML=`<table>
+ <tr><th>項目</th><th>記録</th></tr>
+ <tr><td>最高正解数</td><td>${best===null?"未挑戦":best+" / 10"}</td></tr>
+ <tr><td>前回の正解数</td><td>${latest===null?"未挑戦":latest+" / 10"}</td></tr>
+ </table>`;
 }
 
-// よけよけ
-let playerX=180,obstacles=[],dodgeTick=0;
-function startDodge(){
- openGame('🏃 よけよけ');window.currentGame=2;
- playerX=180;obstacles=[];dodgeTick=0;
- $('gameArea').innerHTML='<canvas id="dodgeCanvas" width="400" height="300"></canvas><div class="controls"><button id="left">⬅️</button><button id="right">➡️</button></div><p>左右に動いてブロックをよけよう！</p>';
- const c=$('dodgeCanvas'),ctx=c.getContext('2d');
- const left=()=>playerX=Math.max(15,playerX-24),right=()=>playerX=Math.min(385,playerX+24);
- $('left').onpointerdown=left;$('right').onpointerdown=right;
- gameTimer=setInterval(()=>{
-  if(gameOver)return;
-  dodgeTick++;
-  if(dodgeTick%18===0)obstacles.push({x:Math.random()*370+15,y:-15});
-  obstacles.forEach(o=>o.y+=4);
-  obstacles=obstacles.filter(o=>o.y<320);
-  ctx.clearRect(0,0,400,300);
-  ctx.fillStyle='#ffcb55';ctx.fillRect(playerX-13,265,26,25);
-  ctx.fillStyle='#ff6b79';
-  obstacles.forEach(o=>ctx.fillRect(o.x-12,o.y-12,24,24));
-  if(obstacles.some(o=>Math.abs(o.x-playerX)<24&&o.y>245&&o.y<290)){
-   finishGame('ブロックに当たっちゃった！ 得点：'+gameScore);return;
-  }
-  gameScore++;
-  if(gameScore>=150)finishGame('クリア！よくよけたね！',true);
-  $('gameMessage').textContent='スコア：'+gameScore;
- },50);
+/* シークレットルーム */
+function openSecret(){
+ stopShooter();
+ show("secretPanel");
+ $("gameStatus").textContent="秘密基地へようこそ！";
 }
 
-// へびゲーム
-let snake,food,dir,snakeCtx;
-function startSnake(){
- openGame('🐍 へびゲーム');window.currentGame=3;
- snake=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];dir={x:1,y:0};
- $('gameArea').innerHTML='<canvas id="snakeCanvas" width="400" height="400"></canvas><p>矢印キー、または下のボタンで操作</p><div class="controls"><button onclick="changeDir(0,-1)">⬆️</button></div><div class="controls"><button onclick="changeDir(-1,0)">⬅️</button><button onclick="changeDir(0,1)">⬇️</button><button onclick="changeDir(1,0)">➡️</button></div>';
- snakeCtx=$('snakeCanvas').getContext('2d');
- placeFood();drawSnake();
- gameTimer=setInterval(()=>{
-  if(gameOver)return;
-  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-  if(head.x<0||head.y<0||head.x>=20||head.y>=20||snake.some(p=>p.x===head.x&&p.y===head.y)){
-   finishGame('ゲームオーバー！ 得点：'+gameScore);return;
+/* シューティング */
+const canvas=$("secretCanvas");
+const ctx=canvas.getContext("2d");
+let player,bullets,enemies,keys={};
+let running=false,paused=false,over=false;
+let frame=0,score=0,life=3,animation=null;
+let difficulty=1,shield=0,slow=0,laserUsed=false,bombUsed=false;
+
+function startShooter(){
+ stopShooter();
+ player={x:210,y:450};
+ bullets=[];enemies=[];keys={};
+ frame=0;score=0;life=3;shield=0;slow=0;
+ laserUsed=false;bombUsed=false;
+ difficulty=Number($("difficulty").value);
+ running=true;paused=false;over=false;
+ $("gameStatus").textContent="ゲームスタート！";
+ updateScore();
+ animation=requestAnimationFrame(loop);
+}
+function stopShooter(){
+ running=false;
+ if(animation)cancelAnimationFrame(animation);
+ animation=null;keys={};
+}
+function updateScore(){
+ $("gameScore").textContent=`SCORE：${score}　LIFE：${life}`;
+}
+function enemy(){
+ enemies.push({x:20+Math.random()*380,y:-20,size:18,speed:(2+Math.random()*2)*difficulty});
+}
+function loop(){
+ if(!running)return;
+ if(!paused&&!over){
+  frame++;
+  let speed=keys.Shift?10:5;
+  if(keys.ArrowLeft||keys.a)player.x-=speed;
+  if(keys.ArrowRight||keys.d)player.x+=speed;
+  if(keys.ArrowUp||keys.w)player.y-=speed;
+  if(keys.ArrowDown||keys.s)player.y+=speed;
+  player.x=Math.max(18,Math.min(402,player.x));
+  player.y=Math.max(30,Math.min(490,player.y));
+
+  if(frame%12===0)bullets.push({x:player.x,y:player.y-20,laser:false});
+  if(frame%Math.max(10,Math.floor(45/difficulty))===0)enemy();
+
+  bullets.forEach(b=>b.y-=9);
+  bullets=bullets.filter(b=>b.y>-30);
+  enemies.forEach(e=>e.y+=e.speed*(slow>0?.45:1));
+  enemies=enemies.filter(e=>e.y<550);
+
+  for(let i=enemies.length-1;i>=0;i--){
+   let e=enemies[i];
+   let hit=bullets.findIndex(b=>Math.abs(e.x-b.x)<e.size+5&&Math.abs(e.y-b.y)<25);
+   if(hit>=0){enemies.splice(i,1);bullets.splice(hit,1);score+=10;}
   }
-  snake.unshift(head);
-  if(head.x===food.x&&head.y===food.y){
-   gameScore+=10;placeFood();
-   if(gameScore>=100){finishGame('クリア！エサを10個集めたよ！',true);return;}
-  }else snake.pop();
-  drawSnake();
-  $('gameMessage').textContent='スコア：'+gameScore+' / 100';
- },150);
+  enemies=enemies.filter(e=>{
+   if(Math.abs(e.x-player.x)<e.size+13&&Math.abs(e.y-player.y)<30){
+    if(shield<=0)life--;
+    if(life<=0){
+     over=true;
+     $("gameStatus").textContent="ゲームオーバー！ Enterで再挑戦";
+    }
+    return false;
+   }
+   return true;
+  });
+  if(shield>0)shield--;
+  if(slow>0)slow--;
+  updateScore();
+ }
+ draw();
+ if(running)animation=requestAnimationFrame(loop);
 }
-function changeDir(x,y){
- if(x===-dir.x&&y===-dir.y)return;
- dir={x,y};
+function draw(){
+ ctx.clearRect(0,0,420,520);
+ ctx.fillStyle="white";
+ for(let i=0;i<35;i++){
+  ctx.fillRect((i*73)%420,(i*97+frame*.5)%520,2,2);
+ }
+ bullets.forEach(b=>{
+  ctx.fillStyle=b.laser?"#ff6bff":"#ffe66d";
+  ctx.fillRect(b.x-3,b.y-10,6,20);
+ });
+ enemies.forEach(e=>{
+  ctx.fillStyle="#ff637d";
+  ctx.beginPath();ctx.arc(e.x,e.y,e.size,0,Math.PI*2);ctx.fill();
+ });
+ if(player){
+  ctx.fillStyle="#70a8ff";
+  ctx.beginPath();
+  ctx.moveTo(player.x,player.y-18);
+  ctx.lineTo(player.x-16,player.y+16);
+  ctx.lineTo(player.x+16,player.y+16);
+  ctx.closePath();ctx.fill();
+  if(shield>0){
+   ctx.strokeStyle="#65f5ff";ctx.lineWidth=3;
+   ctx.beginPath();ctx.arc(player.x,player.y,27,0,Math.PI*2);ctx.stroke();
+  }
+ }
+ if(paused||over){
+  ctx.fillStyle="white";ctx.font="bold 30px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(paused?"PAUSED":"GAME OVER",210,260);
+ }
 }
-function placeFood(){
- do{food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}
- while(snake.some(p=>p.x===food.x&&p.y===food.y));
+function laser(){
+ if(laserUsed||over)return;
+ laserUsed=true;
+ bullets.push({x:player.x,y:player.y-200,laser:true});
 }
-function drawSnake(){
- const ctx=snakeCtx;ctx.fillStyle='#17213b';ctx.fillRect(0,0,400,400);
- ctx.fillStyle='#ffca55';ctx.fillRect(food.x*20,food.y*20,19,19);
- ctx.fillStyle='#68e0a0';
- snake.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18));
+function bomb(){
+ if(bombUsed||over)return;
+ bombUsed=true;score+=enemies.length*10;enemies=[];updateScore();
 }
-document.addEventListener('keydown',e=>{
- if($('games').classList.contains('hidden')||gameOver)return;
- if(e.key==='ArrowLeft'){e.preventDefault();if(window.currentGame===3)changeDir(-1,0);else if(window.currentGame===2)playerX=Math.max(15,playerX-24);}
- if(e.key==='ArrowRight'){e.preventDefault();if(window.currentGame===3)changeDir(1,0);else if(window.currentGame===2)playerX=Math.min(385,playerX+24);}
- if(e.key==='ArrowUp'){e.preventDefault();if(window.currentGame===3)changeDir(0,-1);}
- if(e.key==='ArrowDown'){e.preventDefault();if(window.currentGame===3)changeDir(0,1);}
+document.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+
+ /* STAR判定：ページ全体で入力を受け取る */
+ if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&
+    e.key.length===1&&
+    !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){
+  typed=(typed+e.key.toUpperCase()).slice(-4);
+  if(typed==="STAR"){
+   typed="";
+   openSecret();
+   e.preventDefault();
+   return;
+  }
+ }
+
+ if(screen==="quiz"){
+  if(["1","2","3","4"].includes(e.key)){
+   e.preventDefault();
+   $("quizAnswers").querySelectorAll("button")[Number(e.key)-1]?.click();
+  }
+  return;
+ }
+
+ if(screen!=="secretPanel"||!running)return;
+
+ if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();
+
+ if(k==="p"&&!e.repeat){paused=!paused;$("gameStatus").textContent=paused?"一時停止中":"ゲーム再開！"}
+ if(e.key==="Enter"&&over){startShooter();return}
+ if(over||paused)return;
+
+ if(k==="z"&&!e.repeat)laser();
+ if(k==="x"&&!e.repeat)shield=240;
+ if(k==="c"&&!e.repeat)bomb();
+ if(k==="v"&&!e.repeat)slow=240;
+
+ keys[k]=true;
+ if(e.key.startsWith("Arrow"))keys[e.key]=true;
 });
-updateRecords();
+document.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+ if(e.key.startsWith("Arrow"))keys[e.key]=false;
+});
+
+/* メニューキーボード操作 */
+let menuIndex=0;
+document.addEventListener("keydown",e=>{
+ if(screen!=="home"&&screen!=="ranking")return;
+ let buttons=[...document.querySelectorAll(`#${screen} button`)];
+ if(!buttons.length)return;
+ if(e.key==="ArrowDown"||e.key==="ArrowRight"){
+  e.preventDefault();menuIndex=(menuIndex+1)%buttons.length;buttons[menuIndex].focus();
+ }
+ if(e.key==="ArrowUp"||e.key==="ArrowLeft"){
+  e.preventDefault();menuIndex=(menuIndex-1+buttons.length)%buttons.length;buttons[menuIndex].focus();
+ }
+ if(e.key==="Enter"){
+  e.preventDefault();
+  if(document.activeElement.tagName==="BUTTON")document.activeElement.click();
+  else buttons[menuIndex].click();
+ }
+});
+
+show("home");
 </script>
 </body>
 </html>
